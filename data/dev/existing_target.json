@@ -1,0 +1,26 @@
+[
+ {
+  "first_name": "Nadia",
+  "last_name": "Nair",
+  "phone": "5556954913",
+  "email": "old.p064@example.com",
+  "join_date": "2025-02-08",
+  "status": "active"
+ },
+ {
+  "first_name": "Wei",
+  "last_name": "Fernandes",
+  "phone": "5559533312",
+  "email": "old.p027@example.com",
+  "join_date": "2022-10-09",
+  "status": "active"
+ },
+ {
+  "first_name": "Anil",
+  "last_name": "Fernandes",
+  "phone": "5555248294",
+  "email": "old.p052@example.com",
+  "join_date": "2025-04-30",
+  "status": "active"
+ }
+]

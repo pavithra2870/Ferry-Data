@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferry - Data</title>
+<meta name="description" content="How we moved messy gym member data with an AI agent: the model decides rules, code applies them, a person approves. Results, mistakes and lessons.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#6e1f2f">
+<link rel="canonical" href="https://pavithra2870.github.io/Ferry-Data/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pavithra2870.github.io/Ferry-Data/">
+<meta property="og:image" content="https://pavithra2870.github.io/Ferry-Data/figures/screenshots/dry-run.png">
+<meta property="og:site_name" content="Ferry">
+<meta property="og:title" content="Ferry - Data">
+<meta property="og:description" content="How we moved messy gym member data with an AI agent: the model decides rules, code applies them, a person approves. Results, mistakes and lessons.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pavithra2870.github.io/Ferry-Data/figures/screenshots/dry-run.png">
+<meta name="twitter:title" content="Ferry - Data">
+<meta name="twitter:description" content="How we moved messy gym member data with an AI agent: the model decides rules, code applies them, a person approves. Results, mistakes and lessons.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%236e1f2f%27/%3E%3Cpath%20fill%3D%27%23fff%27%20d%3D%27M29%2011h6v7h9v13l9%204-6%2012H17l-6-12%209-4V18h9zm-3%2013v5l6-2.600%206%202.600v-5z%27/%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27%23dcebf5%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20d%3D%27M11%2054q5-4%2010.5%200t10.500%200t10.500%200t10.500%200%27/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ferry - Data", "description": "How we moved messy gym member data with an AI agent: the model decides rules, code applies them, a person approves. Results, mistakes and lessons.", "inLanguage": "en", "about": ["Data migration", "AI agents", "Model Context Protocol", "LangGraph"], "isBasedOn": "https://github.com/pavithra2870/Ferry-Data"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --maroon: #6e1f2f; --blue: #dcebf5; --green: #ddefe0; --amber: #f6e7c1; --red: #f8d7d5; --red-text: #a12622;
+    --background: #fbfaf8; --surface: #ffffff; --text: #1f1b1c; --muted: #6b6465; --border: #e7e2df;
+    --heading: 'Newsreader', Georgia, serif;
+    --body: 'General Sans', system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --edge: clamp(1rem, 4vw, 4rem);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.6 var(--body); }
+  h1, h2, h3 { font-family: var(--heading); color: var(--maroon); line-height: 1.2; margin: 0 0 0.5rem; }
+  h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+  h2 { font-size: 1.7rem; }
+  h3 { font-size: 1.15rem; }
+  p { margin: 0 0 0.8rem; }
+  a { color: var(--maroon); }
+  code { font-family: var(--mono); font-size: 0.87em; }
+  :focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
+
+  .top { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; align-items: baseline; padding: 0.8rem var(--edge);
+         background: var(--surface); border-bottom: 1px solid var(--border); }
+  .brand { font: 600 1.5rem var(--heading); color: var(--maroon); margin-right: 1rem; }
+  .top a { text-decoration: none; color: var(--muted); }
+  .top a:hover { color: var(--maroon); }
+  .top a.github { margin-left: auto; align-self: center; background: var(--maroon); color: #fff; font-weight: 600;
+                  border-radius: 6px; padding: 0.35rem 0.9rem; }
+  .top a.github:hover { background: #571824; color: #fff; }
+
+  section { padding: 2.5rem var(--edge); }
+  header { padding: 1.75rem var(--edge); }
+  header .lead { font-size: 1.02rem; }
+  header .figure { padding: 0.7rem 1rem; font-size: 0.9rem; }
+  header .number { font-size: 1.8rem; }
+  header .muted { font-size: 0.88rem; margin-bottom: 0; }
+  section { display: grid; grid-template-columns: minmax(11rem, 17%) minmax(0, 1fr); gap: 1rem 2.5rem;
+            border-top: 1px solid var(--border); }
+  .lead { font-size: 1.2rem; }
+  .muted { color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .grid.wide { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+  .grid.four { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; }
+  .card p:last-child { margin-bottom: 0; }
+  .grid.tech { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0; }
+  .tech .card { padding: 0.8rem 0.9rem; font-size: 0.85rem; line-height: 1.5; }
+  .tech h3 { font-size: 1rem; }
+  .tech .label { font-size: 0.68rem; }
+  .label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+           display: block; }
+
+  .figure { border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; background: var(--green); }
+  .figure.info { background: var(--blue); }
+  .number { display: block; font: 600 2.8rem/1.1 var(--heading); }
+
+  .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); }
+  th { font-size: 0.85rem; font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.best { background: var(--green); font-weight: 600; }
+
+  figure { margin: 0; }
+  figure img, .pipeline { display: block; width: 100%; height: auto; border: 1px solid var(--border);
+                          border-radius: 10px; background: var(--surface); }
+  figcaption { margin-top: 0.5rem; color: var(--muted); }
+  .shots { display: grid; gap: 2rem; }
+  .shots figcaption { margin: 0 0 0.5rem; color: var(--text); font-weight: 500; }
+
+  .note { border-radius: 8px; padding: 0.9rem 1.1rem; background: var(--amber); margin: 1rem 0; }
+  .note p:last-child { margin-bottom: 0; }
+  .mistake { border-left: 4px solid var(--red-text); }
+  ol.big, ul.big { margin: 0; padding-left: 1.2rem; }
+  .big li { margin-bottom: 0.6rem; }
+
+  @media (max-width: 800px) {
+    section { grid-template-columns: 1fr; }
+    .grid.wide { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 1000px) { .grid.tech { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .grid.tech { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+  <span class="brand">Ferry</span>
+  <a href="#problem">Problem</a>
+  <a href="#idea">Idea</a>
+  <a href="#screens">Screens</a>
+  <a href="#tech">Tech</a>
+  <a href="#results">Results</a>
+  <a href="#mistakes">Mistakes</a>
+  <a href="#learnt">What we learnt</a>
+  <a class="github" href="https://github.com/pavithra2870/Ferry-Data">View on GitHub</a>
+</nav>
+
+<main>
+<header>
+  <h1>Moving messy data without guessing</h1>
+  <p class="lead">Ferry moves a gym's member records from old software to new. An AI suggests the rules, plain code
+  applies them, and a person settles anything unclear. Nothing is written without approval, and every load can be
+  undone.</p>
+  <div class="grid">
+    <div class="figure"><span class="number">97% vs 44%</span>rows right: Ferry vs the same AI rewriting rows itself</div>
+    <div class="figure info"><span class="number">1 vs 71 min</span>time for one run on 522 rows</div>
+    <div class="figure"><span class="number">0</span>rows written twice after the app was killed mid-load</div>
+  </div>
+  <p class="muted">All data is made up. These figures come from our harder test set; see <a href="#results">Results</a>
+  for what they do and don't show.</p>
+</header>
+
+<section id="problem">
+  <h2>The problem</h2>
+  <div>
+    <p class="lead">A gym is switching software. Its members live in an old database and in a spreadsheet kept at the
+    front desk. The two don't agree on anything.</p>
+    <div class="grid wide">
+      <div>
+        <h3>Old database</h3>
+        <div class="scroll"><table>
+          <thead><tr><th><code>m_ph1</code></th><th><code>dt_jn</code></th><th><code>stat_cd</code></th></tr></thead>
+          <tbody>
+            <tr><td><code>555.695.4913</code></td><td><code>08/02/2025</code></td><td><code>ACT</code></td></tr>
+            <tr><td><code>5559533312</code></td><td><code>30-Apr-2025</code></td><td><code>ZZ</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>Front-desk spreadsheet</h3>
+        <div class="scroll"><table>
+          <thead><tr><th><code>Mobile</code></th><th><code>Join Date</code></th><th><code>Membership Status</code></th></tr></thead>
+          <tbody>
+            <tr><td><code>(555) 191-8173</code></td><td><code>01/12/2022</code></td><td><code>Frozen</code></td></tr>
+            <tr><td><code>+1 555 130 2166</code></td><td><code>2024-01-08</code></td><td><code>Paused</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <p>Is <code>01/12/2022</code> in January or December? Are two people with one phone number a family, or one person
+    typed twice? What is <code>ZZ</code>? A wrong guess means a real member billed wrongly or turned away at the door.
+    The person doing the move, an implementation engineer, has to get these right.</p>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Where it started</h2>
+  <div>
+    <p class="lead">I began by learning <strong>MCP</strong> (Model Context Protocol), a standard way to offer tools
+    to AI applications. Ferry was the project to put it to work on a realistic job.</p>
+    <p>Along the way the interesting questions turned out to be bigger than the protocol: how much should the AI be
+    allowed to decide, and how do you prove nothing went wrong?</p>
+  </div>
+</section>
+
+<section id="idea">
+  <h2>The idea</h2>
+  <div>
+    <p class="lead"><strong>The AI decides rules. Code applies them.</strong></p>
+    <p>The AI sees column names and a few sample values, with phone numbers and emails hidden. It answers with rules
+    such as "<code>m_ph1</code> is the phone; tidy its format". Ordinary code then runs those rules on every row. The
+    AI never rewrites a row, so it cannot quietly drop or invent one.</p>
+    <img class="pipeline" width="960" height="440" src="figures/pipeline.svg" alt="Ferry's pipeline: code reads the data, AI proposes rules, you check the mapping and answer questions, code does a dry run, you approve, code loads and checks the counts.">
+  </div>
+</section>
+
+<section id="screens">
+  <h2>What you see</h2>
+  <div class="shots">
+    <figure>
+      <figcaption>Every old word and what it will become. Change any of them, or ask to be asked.</figcaption>
+      <img width="1760" height="960" loading="lazy" src="figures/screenshots/value-matches.png" alt="A table of old status and plan words and what each will become, with unknown ones marked Will ask you.">
+    </figure>
+    <figure>
+      <figcaption>Unclear cases arrive one at a time, with the real rows.</figcaption>
+      <img width="1248" height="705" loading="lazy" src="figures/screenshots/question.png" alt="A question card: same phone, different names, one person or two?">
+    </figure>
+    <figure>
+      <figcaption>A preview with before and after. Nothing is written until you approve.</figcaption>
+      <img width="1760" height="1050" loading="lazy" src="figures/screenshots/dry-run.png" alt="Dry run: counts of rows to load, merged and left out, an Approve load button and a before and after table.">
+    </figure>
+  </div>
+</section>
+
+<section id="tech">
+  <h2>The tech: why and how</h2>
+  <div class="grid tech">
+    <article class="card">
+      <h3>MCP, official Python SDK</h3>
+      <p><span class="label">Why</span>To give each outside thing a small, typed set of actions with clear limits.</p>
+      <p><span class="label">How</span>Four servers: the old database (read only), the files (read only, one folder),
+      a validator (changes nothing) and the new system (writing and undo need approval).</p>
+      <p><span class="label">Honestly</span>Our code makes every tool call; the AI never picks a tool. So MCP adds
+      little to how Ferry runs today. Its value is that another AI application could reuse these servers.</p>
+    </article>
+    <article class="card">
+      <h3>LangGraph</h3>
+      <p><span class="label">Why</span>A move has steps, pauses for a person, and must survive a crash.</p>
+      <p><span class="label">How</span>One node per step. Progress is saved after each, and the run pauses when it
+      needs you. A resumed step runs again from its start, so nothing is written before a pause.</p>
+    </article>
+    <article class="card">
+      <h3>The AI model</h3>
+      <p><span class="label">Why</span>Understanding that <code>dt_jn</code> means "join date" is the part code does
+      badly.</p>
+      <p><span class="label">How</span>NVIDIA's Nemotron behind one small interface, so another provider can be swapped
+      in. Code accepts only known fields and known rules from its reply. Text inside rows is treated as data, even when
+      it says "ignore your instructions".</p>
+    </article>
+    <article class="card">
+      <h3>Langfuse and local traces</h3>
+      <p><span class="label">Why</span>To see what the agent did, how long it took and what it cost.</p>
+      <p><span class="label">How</span>Every step and tool call is recorded, with phone numbers and emails hidden, and
+      optionally sent to Langfuse.</p>
+    </article>
+  </div>
+</section>
+
+<section id="safety">
+  <h2>Keeping it safe</h2>
+  <div class="grid four">
+    <div class="card"><h3>No double writes</h3><p>Each batch carries a unique key. The new system refuses it a second
+    time.</p></div>
+    <div class="card"><h3>Approval is exact</h3><p>It covers these rows and this plan. Change either and you must
+    approve again.</p></div>
+    <div class="card"><h3>Undo</h3><p>Every write remembers the run and the earlier values, so a whole run can be
+    reversed.</p></div>
+    <div class="card"><h3>Count check</h3><p>Source rows must equal loaded, merged and left out. Any gap fails the
+    run.</p></div>
+  </div>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <div>
+    <p>We compared Ferry with the same AI model simply rewriting the rows. The <strong>hard set</strong> has vague
+    column names, new words and kinds of damage Ferry was not built for.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Hard set, 522 rows (average of 3 runs)</th><th>AI rewrites rows</th><th>Ferry</th></tr></thead>
+      <tbody>
+        <tr><td>Rows right</td><td>230</td><td class="best">505</td></tr>
+        <tr><td>Rows wrongly changed</td><td>178</td><td class="best">4</td></tr>
+        <tr><td>Cases needing a person that were raised (of 62)</td><td>5</td><td class="best">58</td></tr>
+        <tr><td>Time per run</td><td>71 minutes</td><td class="best">72 seconds</td></tr>
+        <tr><td>Estimated cost per run</td><td>$0.265</td><td class="best">$0.004</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted" style="margin-top:0.8rem">On the easier set (165 rows, 5 runs) Ferry got all 165 right, against
+    105 for the AI alone. Killing the app after batch 1, 3 and 5 caused no double writes, and undo restored the new
+    system exactly.</p>
+    <div class="note">
+      <p><strong>Read these with care.</strong> The data is made up by this project and only one model was tested.
+      Ferry also had a validator and a scripted person answering questions, which the AI alone did not. Cost uses
+      assumed prices; we used free access.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Mistakes</h2>
+  <div class="grid wide">
+    <article class="card mistake">
+      <h3>The AI guessed anyway</h3>
+      <p>We told it never to guess an unfamiliar word. On the hard set it decided "Lapsed" meant "cancelled", and four
+      members loaded that way with no question.</p>
+      <p><strong>Fix:</strong> every word match is now listed for a person to check.</p>
+    </article>
+    <article class="card mistake">
+      <h3>An emergency number saved as the member's</h3>
+      <p>Ferry picked the second phone by column order, even for a column marked "Do not copy". Our test data happened
+      to be in a helpful order, so tests passed.</p>
+      <p><strong>Fix:</strong> only your mapping fills the second phone. This then exposed the AI sometimes mapping the
+      wrong column, which only the person checking can catch.</p>
+    </article>
+    <article class="card mistake">
+      <h3>Bad values threw away whole members</h3>
+      <p>One unreadable email, even an optional one, left the member out without asking.</p>
+      <p><strong>Fix:</strong> you can fill it in, load without it if optional, hold the member back, or add the gym's
+      correction later.</p>
+    </article>
+    <article class="card mistake">
+      <h3>A perfect score that meant less than it looked</h3>
+      <p>Our "final" test set was used while building, so it was never truly unseen.</p>
+      <p><strong>Fix:</strong> we said so, and built a harder set that Ferry was not tuned to.</p>
+    </article>
+    <article class="card mistake">
+      <h3>A measure with a blind spot</h3>
+      <p>"Rows wrongly changed" could read zero while a two-word first name was split and loaded wrong.</p>
+      <p><strong>Fix:</strong> we added "rows loaded incorrectly", judged only against the correct answers. The name
+      splitting itself is still a limit.</p>
+    </article>
+  </div>
+</section>
+
+<section id="learnt">
+  <h2>What we learnt</h2>
+  <div>
+    <ol class="big lead">
+      <li><strong>An instruction is not a safeguard.</strong> If it matters, check it in code or show it to a person.</li>
+      <li><strong>Let the AI decide, let code do.</strong> It was more accurate, faster and cheaper than letting the AI
+      rewrite rows.</li>
+      <li><strong>A rule applies to every row,</strong> so one wrong rule is a big mistake. Someone must read the
+      mapping.</li>
+      <li><strong>Test with data that can embarrass you.</strong> The harder set found what the easy one hid.</li>
+      <li><strong>Run it more than once.</strong> The phone-column error appeared in 2 of 21 runs.</li>
+      <li><strong>Not every addition earns its place.</strong> Memory did not improve accuracy. Self-correction only
+      helped when we broke a plan on purpose (121 rows loaded against 94). MCP does little while our code makes every
+      call.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>Limits and next</h2>
+  <div>
+    <ul class="big">
+      <li>One database table and one spreadsheet, members only. The new system is a stand-in, not a real product.</li>
+      <li>Some date formats are not read (those members are held back), and two-word first names can load wrong.</li>
+      <li>No user accounts; it runs on one computer.</li>
+      <li>Next: payments and plans, a source reached over an API, and a second gym to test whether memory helps.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
